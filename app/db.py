@@ -5,8 +5,7 @@ from app.models import Base
 from app.config import settings
 
 
-DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/rec_db"
-engine = create_engine(settings.database_url, echo=settings.debug)
+engine = create_engine(settings.database_url, echo=settings.debug, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 #создаёт движок -  объект, который управляет подключением к базе данных.
 #Создаёт пул соединений,Загружает драйвер

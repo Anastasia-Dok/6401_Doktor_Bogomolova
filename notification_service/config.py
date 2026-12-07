@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     rabbitmq_exchange: str = "events" # имя обменника (exchange), куда API Service публикует события.
     rabbitmq_queue: str = "notifications"  # имя очереди, которую слушает Notification Service
     # Параметры собственного WS-сервера (вместо FastAPI-эндпоинта)
-    ws_host: str = "127.0.0.1"
+    ws_host: str = "0.0.0.0"
     ws_port: int = 8001
 
 settings = Settings()
