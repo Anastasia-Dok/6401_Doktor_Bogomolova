@@ -7,8 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import func, select, desc
 
-from app.db import SessionLocal
-from app.models import User, Lists, Note, Subscription
+from database.db import SessionLocal
+from database.models import User, Lists, Note, Subscription
 
 
 def get_summary_data() -> dict:

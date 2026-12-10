@@ -9,3 +9,5 @@ repomix-output.xml
 *.docx
 
 notification_client.py
+
+secrets/

@@ -10,11 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY grpc_service/requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # gRPC-сервис импортирует и app.*, и grpc_service.*
-COPY app ./app
+COPY database ./database
 COPY grpc_service ./grpc_service
 
 EXPOSE 50051

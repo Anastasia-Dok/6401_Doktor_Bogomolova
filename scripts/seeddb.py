@@ -1,4 +1,4 @@
-from app.db import init_db, SessionLocal
+from database.db import init_db, SessionLocal
 from app.crud import (
     create_role,
     create_user,

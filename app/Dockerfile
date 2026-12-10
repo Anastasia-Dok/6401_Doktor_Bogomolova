@@ -12,12 +12,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Сначала зависимости — кэш слоёв
-COPY requirements.txt .
+COPY app/requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 # Затем исходники
 COPY app ./app
-COPY grpc_service ./grpc_service
+COPY database ./database
+COPY scripts ./scripts
+COPY grpc_service/__init__.py ./grpc_service/__init__.py
+COPY grpc_service/generated ./grpc_service/generated
 
 EXPOSE 8000
 
@@ -28,4 +31,3 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
-COPY scripts ./scripts
