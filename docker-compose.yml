@@ -1,6 +1,6 @@
 
 services:
-  # ================= PostgreSQL =================
+  
   db:
     image: postgres:16-alpine
     container_name: rec_db
@@ -22,7 +22,7 @@ services:
     networks:
       - backend
 
-  # ================= RabbitMQ =================
+ 
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: rec_rabbitmq
@@ -43,7 +43,7 @@ services:
     networks:
        - backend
 
-  # ================= gRPC Service =================
+  
   grpc_service:
     build:
       context: .
@@ -59,7 +59,7 @@ services:
     networks:
       - backend
 
-  # ================= API Service =================
+  
   api:
     build:
       context: .
@@ -84,7 +84,7 @@ services:
        - frontend
        - backend
 
-  # ================= Notification Service (WS) =================
+  
   notification:
     build:
       context: .
@@ -120,4 +120,4 @@ networks:
     driver: bridge
   backend:
     driver: bridge
-    internal: true
+    

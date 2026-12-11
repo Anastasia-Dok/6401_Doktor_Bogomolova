@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY grpc_service/requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# gRPC-сервис импортирует и app.*, и grpc_service.*
+
 COPY database ./database
 COPY grpc_service ./grpc_service
 
