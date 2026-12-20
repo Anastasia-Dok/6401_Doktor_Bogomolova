@@ -1,7 +1,7 @@
 # app/crud.py
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload, joinedload
-from app.models import Role, User, Lists, Note, Subscription
+from database.models import Role, User, Lists, Note, Subscription
 from app.security import hash_password
 from sqlalchemy.exc import IntegrityError
 

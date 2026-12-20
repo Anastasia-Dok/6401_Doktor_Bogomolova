@@ -1,0 +1,123 @@
+
+services:
+  
+  db:
+    image: postgres:16-alpine
+    container_name: rec_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: ${POSTGRES_DB}
+    secrets:
+      - postgres_password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+ 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rec_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+    entrypoint: >
+      sh -c "export RABBITMQ_DEFAULT_PASS=$$(cat /run/secrets/rabbitmq_pass) && exec docker-entrypoint.sh rabbitmq-server"
+    ports:
+      - "15672:15672"        # UI http://localhost:15672
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+       - backend
+
+  
+  grpc_service:
+    build:
+      context: .
+      dockerfile: grpc_service/Dockerfile
+    container_name: rec_grpc
+    restart: unless-stopped
+    env_file: .env
+    secrets:
+      - postgres_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  
+  api:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: rec_api
+    restart: unless-stopped
+    env_file: .env
+    secrets:
+      - postgres_password
+      - jwt_secret
+      - rabbitmq_pass
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      grpc_service:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    networks:
+       - frontend
+       - backend
+
+  
+  notification:
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    container_name: rec_notification
+    restart: unless-stopped
+    env_file: .env
+    secrets:
+      - rabbitmq_pass
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    networks:
+      - frontend
+      - backend
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  rabbitmq_pass:
+    file: ./secrets/rabbitmq_pass.txt
+
+volumes:
+  pg_data:
+  rabbitmq_data:
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+    

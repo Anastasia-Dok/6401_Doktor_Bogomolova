@@ -2,7 +2,7 @@
 import asyncio
 import pickle
 import logging
-from sqlalchemy import select
+
 
 import aio_pika
 

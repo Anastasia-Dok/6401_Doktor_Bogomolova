@@ -2,7 +2,7 @@
 import asyncio
 import pickle
 import logging
-
+import signal
 import websockets
 from websockets.exceptions import ConnectionClosed
 
@@ -67,22 +67,21 @@ async def main() -> None:
         settings.ws_host,
         settings.ws_port,
     )
-    logger.info(
-        "Notification Service запущен: WS на ws://%s:%s",
-        settings.ws_host,
-        settings.ws_port,
-    )
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+
+    logger.info("Notification Service запущен: WS на ws://%s:%s", settings.ws_host, settings.ws_port)
 
     try:
-        await asyncio.Future()  # крутимся вечно
+        await stop.wait()
     finally:
         stop.set()
         try:
-            await consumer_task 
-            #дожидаемся, пока consumer отпишется от очереди и закроет соединение с RabbitMQ
-        except asyncio.CancelledError:
+            await consumer_task
+        except (asyncio.CancelledError, Exception):
             pass
-        server.close() 
+        server.close()
         await server.wait_closed()
         logger.info("Notification Service остановлен")
 

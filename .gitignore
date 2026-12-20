@@ -11,3 +11,4 @@ __pycache__/
 
 #структура проекта
 repomix-output.xml
+secrets/
